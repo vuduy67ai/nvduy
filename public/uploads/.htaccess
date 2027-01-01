@@ -1,0 +1,4 @@
+Options -Indexes
+RewriteEngine On
+# Chỉ ảnh hiển thị trực tiếp. Tệp đính kèm đi qua download.php.
+RewriteRule !^[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|gif)$ - [F,L,NC]

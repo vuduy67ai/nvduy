@@ -1,0 +1,16 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(src|database)(/|$) - [F,L,NC]
+RewriteRule \.(sql|ini|bak|log|env|old|zip)$ - [F,L,NC]
+
+# HTTPS khi dùng tên miền. Cho phép chạy thử trên máy cá nhân.
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+RewriteRule ^public(/|$) - [L]
+RewriteRule ^$ public/index.php [L]
+RewriteRule ^admin/?$ public/admin/index.php [L]
+RewriteRule ^(.*)$ public/$1 [L]

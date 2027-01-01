@@ -1,0 +1,15 @@
+# Cấu hình thật, có mật khẩu MySQL
+/src/config.php
+.env*
+!.env.example
+
+# Bản sao lưu và dữ liệu
+*.sql
+*.zip
+*.bak
+*.log
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

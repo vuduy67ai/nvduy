@@ -1,0 +1,22 @@
+RewriteEngine On
+# Đường dẫn SEO chuẩn
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ robots.php [L]
+
+# Nếu tệp hoặc thư mục thật tồn tại thì phục vụ trực tiếp
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# URL gọn đẹp cho các trang công khai
+RewriteRule ^ai-lab/?$ ai-lab.php [L,QSA]
+RewriteRule ^ai-lab/([a-zA-Z0-9-]+)/?$ algorithm.php?slug=$1 [L]
+RewriteRule ^cv/?$ cv.php [L,QSA]
+RewriteRule ^du-an/?$ projects.php [L,QSA]
+RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^blog/([a-zA-Z0-9\-]+)/?$ post.php?slug=$1 [L,QSA]
+RewriteRule ^gioi-thieu/?$ about.php [L,QSA]
+
+# Các đường dẫn không tồn tại -> trang 404 đồng bộ
+RewriteRule ^ 404.php [L]
+
