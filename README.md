@@ -113,7 +113,7 @@ nvduy/
 
 ## Dự án liên quan
 
-[NVDUY LAB](https://nvduylab.42web.io) là phòng thí nghiệm thuật toán riêng, viết bằng React và TypeScript. AI Lab trên website này có liên kết sang đó để thử thêm.
+[NVDUY LAB](https://vuduy67ai.github.io/nvduy-lab/) là phòng thí nghiệm thuật toán riêng, viết bằng React và TypeScript. AI Lab trên website này có liên kết sang đó để thử thêm.
 
 ## Giấy phép thư viện
 

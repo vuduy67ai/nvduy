@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const NVDUY_LAB_ORIGIN = 'https://nvduylab.42web.io';
+const NVDUY_LAB_ORIGIN = 'https://vuduy67ai.github.io/nvduy-lab';
 
 function lab_external(string $engine, string $context = 'card'): void
 {
