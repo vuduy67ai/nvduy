@@ -68,12 +68,6 @@ function media_project_change(PDO $pdo, int $id, string $file, string $original)
     }
 }
 
-function media_choose_art(PDO $pdo, int $id, string $choice): void
-{
-    db_query($pdo, 'INSERT INTO profile (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',
-        ['project_art_84_'.$id,$choice]);
-}
-
 function media_save(PDO $pdo, string $key, string $variant, bool $detach): string
 {
     $stored = null;
@@ -111,13 +105,6 @@ function media_save(PDO $pdo, string $key, string $variant, bool $detach): strin
         }
         if (str_starts_with($key, 'project:') && $variant === 'base') {
             db_query($pdo,'UPDATE projects SET cover_image=? WHERE id=?',[$stored,$targetId]);
-            // Chọn tệp gốc trong thư viện phải trả về đúng ảnh vừa xem trước.
-            if ($stored && !$upload && ($_POST['picked_file'] ?? '') === '1' && (int)$targetId <= 3) {
-                $title = db_query($pdo,'SELECT title FROM projects WHERE id=?',[$targetId])->fetchColumn();
-                if ($title && project_illustration((int)$targetId,$title,$stored)) {
-                    media_choose_art($pdo,(int)$targetId,'original');
-                }
-            }
         }
         $pdo->commit();
     } catch (Throwable $ex) {

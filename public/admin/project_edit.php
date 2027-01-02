@@ -49,6 +49,7 @@ $form = [
     'my_role'       => (string)($project['my_role'] ?? ''),
     'result'        => (string)($project['result'] ?? ''),
     'link'          => (string)($project['link'] ?? ''),
+    'source_link'   => $isEdit ? profile_val($profile, project_source_key($projectId)) : '',
     'cover_image'   => (string)($project['cover_image'] ?? ''),
     'categories'    => json_list($project['categories_json'] ?? null),
     'tags_str'      => implode(', ', json_list($project['tags_json'] ?? null)),
@@ -76,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['my_role']       = trim((string)($_POST['my_role'] ?? ''));
     $form['result']        = trim((string)($_POST['result'] ?? ''));
     $form['link']          = trim((string)($_POST['link'] ?? ''));
+    $form['source_link']   = trim((string)($_POST['source_link'] ?? ''));
     $form['categories']    = array_values(array_intersect(
         $allowedCategories,
         is_array($_POST['categories'] ?? null) ? $_POST['categories'] : []
@@ -102,6 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMsg = 'Vui lòng nhập bài toán, cách làm và đầu ra của dự án.';
     } elseif ($form['link'] !== '' && preg_match('/^https?:\/\//i', $form['link']) !== 1) {
         $errorMsg = 'Liên kết dự án phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).';
+    } elseif ($form['source_link'] !== '' && preg_match('/^https?:\/\//i', $form['source_link']) !== 1) {
+        $errorMsg = 'Liên kết mã nguồn phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).';
     } else {
         if (!in_array($form['status'], $allowedStatuses, true)) {
             $form['status'] = 'Đang làm';
@@ -227,6 +231,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $msg     = 'Đã thêm dự án mới "' . $form['title'] . '".';
                 }
 
+                db_query($pdo, 'INSERT INTO profile (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',
+                    [project_source_key($savedId), $form['source_link']]);
                 if ($uploadedNewCover || $removeCover) {
                     media_project_change($pdo, $savedId, $coverToSave, (string)($_FILES['cover_file']['name'] ?? ''));
                 }
@@ -247,7 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $hasCurrentCover = $form['cover_image'] !== '' && resolve_uploaded_file_path($form['cover_image']) !== null;
-$currentCoverUrl = $hasCurrentCover ? project_thumbnail($project,$profile) : '';
+$currentCoverUrl = $hasCurrentCover ? project_thumbnail($project) : '';
 
 $adminPageTitle = $isEdit ? 'Sửa dự án' : 'Thêm dự án mới';
 $activeAdmin    = 'projects';
@@ -292,7 +298,7 @@ require dirname(__DIR__, 2) . '/src/layout/admin_header.php';
             value="<?= e($form['title']) ?>"
             required
             maxlength="255"
-            placeholder="Trợ lý ôn tập từ ghi chú"
+            placeholder="Website cá nhân"
           />
         </div>
 
@@ -311,7 +317,7 @@ require dirname(__DIR__, 2) . '/src/layout/admin_header.php';
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="projLink">Liên kết GitHub / Demo</label>
+            <label class="form-label" for="projLink">Liên kết website</label>
             <input
               id="projLink"
               name="link"
@@ -319,9 +325,22 @@ require dirname(__DIR__, 2) . '/src/layout/admin_header.php';
               class="form-control"
               value="<?= e($form['link']) ?>"
               maxlength="255"
-              placeholder="https://github.com/..."
+              placeholder="https://..."
             />
           </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="projSource">Liên kết mã nguồn</label>
+          <input
+            id="projSource"
+            name="source_link"
+            type="url"
+            class="form-control"
+            value="<?= e($form['source_link']) ?>"
+            maxlength="255"
+            placeholder="https://github.com/..."
+          />
         </div>
 
         <div class="form-group" style="margin-bottom:0;">

@@ -26,30 +26,18 @@ $here = 'admin/media.php?slot='.rawurlencode($slot);
 $back = $here.'&variant='.$variant;
 [$group,$label,$ratio] = $targets[$slot];
 $slots = media_load($pdo, $slot==='about' ? ['about','hero'] : [$slot]);
-$projectId = str_starts_with($slot,'project:') ? (int)substr($slot,8) : 0;
-$art = $projectId ? project_illustration($projectId,$label,$slots[$slot]['base']['stored_name'] ?? '') : null;
-$useArt = $art && project_use_art($profile,$projectId);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf((string)($_POST['csrf_token'] ?? ''))) {
         http_response_code(403);
         exit('Phiên không hợp lệ hoặc tệp vượt giới hạn của máy chủ. Hãy tải lại trang.');
     }
     try {
-        if (($_POST['action'] ?? '') === 'art') {
-            $choice = $_POST['version'] ?? '';
-            if (!$art || $variant !== 'base' || !in_array($choice,['original','illustration'],true)) {
-                throw new InvalidArgumentException('Bìa đã thay đổi. Hãy tải lại trang.');
-            }
-            media_choose_art($pdo,$projectId,$choice);
-            $notice = $choice==='original' ? 'Đã dùng lại bìa cũ.' : 'Đã chuyển sang minh họa mặc định.';
-        } else {
-          $notice = match ($_POST['action'] ?? '') {
+        $notice = match ($_POST['action'] ?? '') {
             'save' => media_save($pdo,$slot,$variant,false),
             'detach' => media_save($pdo,$slot,$variant,true),
             'delete' => media_delete_unused($pdo,(int)($_POST['delete_id'] ?? 0)),
             default => throw new InvalidArgumentException('Thao tác không hợp lệ.')
-          };
-        }
+        };
         set_flash('success',$notice);
     } catch (InvalidArgumentException $ex) {
         set_flash('error',$ex->getMessage());
@@ -67,7 +55,6 @@ if ($fromHome) {
     $homePair = media_pair($slots,'hero');
     $visible = $homePair['both'] ?? $homePair[$variant==='dark'?'dark':'light'];
 }
-if ($useArt && ($visible['variant'] ?? '') === 'base') $visible = $art + $visible;
 $assetId = (int)($chosen['asset_id'] ?? 0);
 $fit = $current['fit'] ?? (str_starts_with($slot,'project:') ? 'contain' : 'cover');
 $library = db_query($pdo, 'SELECT * FROM media_assets ORDER BY id DESC')->fetchAll();
@@ -120,19 +107,9 @@ require $layout.'admin_header.php';
     </nav>
     <?php endif; ?>
   </div>
-  <?php if ($art && $variant === 'base'): ?>
-  <form class="m82-actions" method="post" action="<?= e(url($back)) ?>" style="margin-bottom:18px">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="art">
-    <input type="hidden" name="version" value="<?= $useArt?'original':'illustration' ?>">
-    <button type="submit" style="border:1px solid var(--border-strong);padding:9px 14px;border-radius:8px;text-decoration:underline;text-underline-offset:3px"><?= $useArt?'Dùng lại bìa cũ':'Dùng minh họa mặc định' ?></button>
-    <span><?= $useArt?'Đang dùng minh họa mặc định. Bìa gốc vẫn còn trong thư viện.':'Đang dùng bìa gốc.' ?></span>
-  </form>
-  <?php endif; ?>
   <form class="m82-edit" id="edit82" method="post" action="<?= e(url($back)) ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="asset_id" value="<?= $assetId ?>">
-    <?php if ($projectId && $variant === 'base'): ?><input type="hidden" name="picked_file" value="0"><?php endif; ?>
     <div class="m82-stage" data-dark="<?= $variant==='dark'?'1':'0' ?>">
       <div class="m82-legend"><span id="hint82" role="status"><?= e($hint) ?></span><span><?= e(str_replace('/', ' ∶ ', $ratio)) ?></span></div>
       <div class="m82-area">
@@ -199,7 +176,7 @@ require $layout.'admin_header.php';
           $refs = $usage[$id] ?? [];
       ?>
       <article data-name="<?= e($item['original_name']) ?>">
-        <button type="button" data-pick="<?= $id ?>" aria-pressed="<?= $assetId===$id && !($useArt && $variant==='base')?'true':'false' ?>" <?= !$photo?'disabled':'' ?>>
+        <button type="button" data-pick="<?= $id ?>" aria-pressed="<?= $assetId===$id?'true':'false' ?>" <?= !$photo?'disabled':'' ?>>
           <?php if ($photo): ?><img src="<?= e($photo['src']) ?>" loading="lazy" decoding="async" alt=""><?php else: ?>Thiếu tệp<?php endif; ?>
           <span title="<?= e($item['original_name']) ?>"><?= e($item['original_name']) ?></span>
         </button>

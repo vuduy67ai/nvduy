@@ -86,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $del = $pdo->prepare('DELETE FROM projects WHERE id = :id');
             $del->execute([':id' => $id]);
             media_forget($pdo, 'project:'.$id);
+            db_query($pdo, 'DELETE FROM profile WHERE `key`=?', [project_source_key($id)]);
             $pdo->commit();
             set_flash('success', 'Đã xóa dự án "' . $row['title'] . '".');
         } else {
@@ -147,7 +148,7 @@ require dirname(__DIR__, 2) . '/src/layout/admin_header.php';
               $cats = json_list($pr['categories_json'] ?? null);
               $coverName = trim((string)($pr['cover_image'] ?? ''));
               $hasCover  = $coverName !== '' && resolve_uploaded_file_path($coverName) !== null;
-              $coverUrl  = $hasCover ? project_thumbnail($pr,$profile) : '';
+              $coverUrl  = $hasCover ? project_thumbnail($pr) : '';
             ?>
             <tr>
               <td style="white-space:nowrap;">

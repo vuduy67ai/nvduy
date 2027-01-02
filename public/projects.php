@@ -26,11 +26,10 @@ $pageDesc = $onlySamples
     ? 'Những ý tưởng mình đang thử để ôn tập, tìm hiểu lịch sử AI và theo dõi tin công nghệ.'
     : 'Những thử nghiệm của mình với dữ liệu, AI và ứng dụng web.';
 $activeNav = 'projects';
-$github = rtrim(trim(profile_val($profile,'github_url')), '/');
 $mediaKeys = array_map(fn($p) => 'project:'.$p['id'], $projects);
 require_once dirname(__DIR__).'/src/project_art.php';
 $images = media_load($pdo,$mediaKeys) ?? [];
-[$projectCovers, $pageImage] = project_previews($projects,$images,$profile);
+[$projectCovers, $pageImage] = project_previews($projects,$images);
 require dirname(__DIR__).'/src/layout/header.php';
 ?>
 <section class="container work-page gallery84" aria-labelledby="work-page-title">
@@ -53,12 +52,11 @@ require dirname(__DIR__).'/src/layout/header.php';
   <?php foreach ($projects as $pr):
     $projectPair = $projectCovers[$pr['id']];
     $hasCover = (bool)$projectPair;
-    $link = trim((string)($pr['link'] ?? ''));
+    $links = project_links($pr,$profile);
     $id = (int)$pr['id'];
     $fields = ['Bài toán'=>'problem','Dữ liệu'=>'data_desc','Cách làm'=>'my_role','Đầu ra'=>'result'];
     $fields = array_filter($fields,static fn($key)=>trim((string)($pr[$key] ?? '')) !== '');
-    $hasDetails = $fields || $pr['time_range'];
-    $showLink = $link!=='' && rtrim($link,'/')!==$github && safe_href($link)!=='#'; ?>
+    $hasDetails = $fields || $pr['time_range']; ?>
     <article id="project-<?= $id ?>" class="work-case ev-project-card<?= $hasCover?' has-preview':'' ?>" aria-labelledby="work-name-<?= $id ?>">
       <div class="case-visual">
         <?php if ($hasCover): ?>
@@ -101,9 +99,9 @@ require dirname(__DIR__).'/src/layout/header.php';
             <?php endif; ?>
           </details>
         <?php endif; ?>
-        <?php if ($showLink || $pr['article']): ?>
+        <?php if ($links || $pr['article']): ?>
           <div class="case-links">
-            <?php if ($showLink): ?><a href="<?= e(safe_href($link)) ?>" target="_blank" rel="noopener noreferrer">Mở liên kết dự án <span class="out-arrow" aria-hidden="true">→</span></a><?php endif; ?>
+            <?php foreach ($links as $label=>$href): ?><a href="<?= e($href) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($label.': '.$pr['title']) ?>"><?= e($label) ?> <span class="out-arrow" aria-hidden="true">→</span></a><?php endforeach; ?>
             <?php if ($pr['article']): ?><a href="<?= e(post_url($pr['article'])) ?>">Đọc bài liên quan →</a><?php endif; ?>
           </div>
         <?php endif; ?>

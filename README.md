@@ -9,7 +9,7 @@ Portfolio và sổ tay học tập của Nguyễn Vũ Duy, sinh viên Trí Tuệ
 **Trang công khai**
 
 - **Trang chủ, giới thiệu và CV:** nội dung đọc từ cơ sở dữ liệu. CV có thể in hoặc tải PDF.
-- **Dự án:** lọc theo chủ đề, liên kết tới bài viết liên quan.
+- **Dự án:** lọc theo chủ đề, có nút mở website, xem mã nguồn và đọc bài viết liên quan.
 - **Blog:** viết bằng Markdown, có chuỗi bài, mục lục, công thức toán, biểu đồ và tệp đính kèm. Tìm kiếm được cả khi gõ không dấu.
 - **AI Lab:** mô phỏng K-Means, K-Medians và thuật toán tìm đường A\*, chạy từng bước ngay trên trình duyệt.
 - Giao diện sáng và tối, `sitemap.xml`, `robots.txt` và ảnh xem trước khi chia sẻ liên kết.

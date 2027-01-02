@@ -53,7 +53,7 @@ $mediaKeys = array_merge(['hero','about','process1','process2','process3','proce
 );
 require_once dirname(__DIR__).'/src/project_art.php';
 $images = media_load($pdo,$mediaKeys) ?? [];
-[$projectCovers, $pageImage] = project_previews($projects,$images,$profile);
+[$projectCovers, $pageImage] = project_previews($projects,$images);
 require dirname(__DIR__).'/src/layout/header.php';
 ?>
 <div class="container portfolio home83">
