@@ -5,6 +5,7 @@
 
 # Bản sao lưu và dữ liệu
 *.sql
+!/database/cai-dat.sql
 *.zip
 *.bak
 *.log

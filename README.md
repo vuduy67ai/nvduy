@@ -41,7 +41,7 @@ Cần XAMPP có PHP 8 trở lên. Đã chạy thử với PHP 8.2 và MariaDB 10
    git clone https://github.com/vuduy67ai/nvduy.git
    ```
 
-2. Mở phpMyAdmin, tạo cơ sở dữ liệu tên `nvduy` rồi nhập file SQL cài đặt. File này **không có trong repo**, xem phần [Cơ sở dữ liệu](#cơ-sở-dữ-liệu).
+2. Mở phpMyAdmin, tạo cơ sở dữ liệu tên `nvduy` với bảng mã `utf8mb4_unicode_ci`, chọn nó rồi nhập file `database/cai-dat.sql`.
 
 3. Chép `src/config.example.php` thành `src/config.php`, sau đó sửa thông tin MySQL nếu cần.
 
@@ -77,7 +77,7 @@ Các giá trị nằm trong `src/config.php`. File này chứa mật khẩu nên
 
 ## Cơ sở dữ liệu
 
-Repo không kèm file SQL vì bản sao lưu có chứa dữ liệu cá nhân và mật khẩu đã băm. Website dùng các bảng sau:
+File `database/cai-dat.sql` tạo 10 bảng trống, không kèm bài viết, dự án hay tài khoản. Bản sao lưu đầy đủ không đưa lên repo vì có dữ liệu cá nhân và mật khẩu đã băm.
 
 | Bảng | Nội dung |
 |---|---|
@@ -89,12 +89,13 @@ Repo không kèm file SQL vì bản sao lưu có chứa dữ liệu cá nhân v�
 | `ai_labs` | Nội dung và cấu hình mô phỏng |
 | `media_assets`, `media_slots` | Thư viện ảnh và vị trí hiển thị |
 
-Nếu thiếu hai bảng `media_*`, các trang công khai vẫn chạy, chỉ mục **Giao diện & Hình ảnh** trong trang quản trị chưa dùng được.
+Bản cài cũ có thể thiếu hai bảng `media_*`. Khi đó các trang công khai vẫn chạy, chỉ mục **Giao diện & Hình ảnh** trong trang quản trị chưa dùng được. Chạy hai lệnh tạo bảng ở cuối file `database/cai-dat.sql` để bổ sung.
 
 ## Cấu trúc thư mục
 
 ```
 nvduy/
+├── database/          File SQL tạo bảng cho lần cài đầu tiên
 ├── public/            Trang công khai
 │   ├── admin/         Trang quản trị
 │   ├── assets/        CSS, JavaScript, phông chữ, hình ảnh

@@ -10,7 +10,7 @@ $adminPageTitle = 'Giao diện & Hình ảnh';
 $layout = dirname(__DIR__,2).'/src/layout/';
 if (!media_ready($pdo)) {
     require $layout.'admin_header.php';
-    echo '<section class="admin-panel"><h1>Chưa thiết lập thư viện ảnh</h1><p>Hãy sao lưu dữ liệu rồi nhập <code>database/upgrade-26-12-to-8.8.sql</code> vào cơ sở dữ liệu của website bằng phpMyAdmin. Sau đó tải lại trang này.</p></section>';
+    echo '<section class="admin-panel"><h1>Chưa thiết lập thư viện ảnh</h1><p>Hãy sao lưu dữ liệu rồi chạy hai lệnh tạo bảng <code>media_assets</code> và <code>media_slots</code> ở cuối file <code>database/cai-dat.sql</code> bằng phpMyAdmin. Sau đó tải lại trang này.</p></section>';
     require $layout.'admin_footer.php';
     exit;
 }
